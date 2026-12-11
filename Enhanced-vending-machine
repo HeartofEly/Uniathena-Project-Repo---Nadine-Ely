@@ -1,0 +1,182 @@
+class Product:
+    def __init__(self, code, name, price, quantity):
+        self.code = code
+        self.name = name
+        self.price = price
+        self.quantity = quantity
+
+class VendingMachine:
+    def __init__(self):
+        self.products = {
+            "A1": Product("A1", "Coke", 15.00, 10),
+            "B1": Product("B1", "Chips", 12.50, 1),
+            "C1": Product("C1", "Chocolate", 20.00, 3)
+        }
+
+    def display_products(self):
+        print("\n===== AVAILABLE PRODUCTS =====")
+
+        for product in self.products.values():
+
+            if product.quantity > 0:
+                print(
+                    f"{product.code} - "
+                    f"{product.name} - "
+                    f"R{product.price:.2f}"
+                )
+            else:
+                print(
+                    f"{product.code} - "
+                    f"{product.name} - OUT OF STOCK"
+                )
+
+    def process_payment(self, product_price):
+
+        print("\n===== PAYMENT METHODS =====")
+        print("1. Card")
+        print("2. Coin")
+        print("3. Banknote")
+
+        payment_method = input("Choose payment method: ")
+
+        # CARD PAYMENT
+        if payment_method == "1":
+
+            print(
+                f"\nProcessing card payment for "
+                f"R{product_price:.2f}..."
+            )
+
+            card_response = input(
+                "Approve payment? (Y/N): "
+            ).upper()
+
+            if card_response == "Y":
+                print("Card payment approved.")
+                return product_price
+
+            print("Card payment declined.")
+            return None
+
+        # COIN PAYMENT
+        elif payment_method == "2":
+
+            print("Coin payment selected.")
+
+            try:
+                amount = float(
+                    input("Enter total coin value inserted: R")
+                )
+
+                if amount <= 0:
+                    print("Invalid amount.")
+                    return None
+
+                return amount
+
+            except ValueError:
+                print("Invalid amount entered.")
+                return None
+
+        # BANKNOTE PAYMENT
+        elif payment_method == "3":
+
+            print("Banknote payment selected.")
+
+            try:
+                amount = float(
+                    input("Enter total banknote value inserted: R")
+                )
+
+                if amount <= 0:
+                    print("Invalid amount.")
+                    return None
+
+                return amount
+
+            except ValueError:
+                print("Invalid amount entered.")
+                return None
+
+        else:
+            print("Invalid payment method.")
+            return None
+
+    def purchase_product(self):
+
+        self.display_products()
+
+        code = input(
+            "\nEnter Product Code: "
+        ).upper()
+
+        if code not in self.products:
+            print("Invalid Product Selection.")
+            return
+
+        product = self.products[code]
+
+        if product.quantity == 0:
+            print(
+                f"Sorry, {product.name} is currently "
+                f"OUT OF STOCK."
+            )
+            return
+
+        amount_paid = self.process_payment(
+            product.price
+        )
+
+        if amount_paid is None:
+            return
+
+        if amount_paid < product.price:
+
+            shortage = (
+                product.price - amount_paid
+            )
+
+            print(
+                f"Insufficient funds. "
+                f"Additional R{shortage:.2f} required."
+            )
+            return
+
+        product.quantity -= 1
+
+        change = amount_paid - product.price
+
+        print("\n===== TRANSACTION SUCCESSFUL =====")
+        print(
+            f"Dispensing {product.name}..."
+        )
+
+        if change > 0:
+            print(
+                f"Change Returned: "
+                f"R{change:.2f}"
+            )
+
+        print("Thank you for your purchase!")
+
+# MAIN PROGRAM
+
+machine = VendingMachine()
+
+while True:
+
+    print("\n===== SMART VENDING MACHINE =====")
+    print("1. Buy Product")
+    print("2. Exit")
+
+    option = input("Select Option: ")
+
+    if option == "1":
+        machine.purchase_product()
+
+    elif option == "2":
+        print("Goodbye")
+        break
+
+    else:
+        print("Invalid Option. Please try again.")
